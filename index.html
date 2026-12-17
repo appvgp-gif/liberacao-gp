@@ -147,6 +147,20 @@ body.tv{background:#f3f5f9;overflow:hidden}
 .mbig{font-size:32px;font-weight:700;padding:6px 14px;border-radius:10px}.mbig small{font-size:16px;font-weight:400}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rod{text-align:center;font-size:12px;color:#8a93a3;padding:18px 12px 28px}
+/* ferramentas do projeto (só Elton) */
+.ferr-fab{position:fixed;left:16px;bottom:16px;z-index:40;width:46px;height:46px;border-radius:50%;border:2px solid #f5db12;background:#012769;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(1,39,105,.35)}
+.ferr-fab:hover{background:#094780}
+.ferr-ov{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.ferr-box{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.ferr-top{display:flex;align-items:center;gap:10px}.ferr-top h2{flex:1;margin:0;font-size:18px;color:#012769}
+.ferr-x{border:1px solid #c2c8d2;background:#fff;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:16px}
+.ferr-sub{font-size:13px;color:#5a6476;margin:8px 0 14px}
+.ferr-lst{display:flex;flex-direction:column;gap:10px}
+.ferr-it{border:1px solid #e1e5ec;border-left:4px solid #012769;border-radius:10px;padding:10px 14px}
+.ferr-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ferr-h span{font-size:12px;color:#8a93a3}
+.ferr-it p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#313949}
+.ferr-lk{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.ferr-lk a{font-size:13px;font-weight:600;color:#094780}
+@media print{.ferr-fab{display:none}}
 .aj{max-width:980px}
 .aj h3{margin:6px 0 0;font-size:16px;color:#012769}
 .aj p,.aj li{font-size:14px;line-height:1.55}
@@ -223,7 +237,7 @@ function rpc(fn, args){
 function erro(e){ toast(e.message||String(e), true); }
 
 var APP_NOME = 'Liberação da Frota';
-var APP_VERSAO = '1.1';
+var APP_VERSAO = '1.2';
 var MONITOR = /[?&]modo=monitor/.test(location.search);
 var S = { token: lsGet('lf_token'), d: null, aba: null, garagem: lsGet('lf_garagem') || null, modal: false, timer: null, tick: null, off: 0,
   filtro: 'todos', busca: '', setorVer: null, form: null, admSub: 'usuarios', vgar: null, prefVeic: '', hist: null, monPag: 0, monTimer: null };
@@ -605,8 +619,9 @@ function viewAjuda(v){
    '</section></main>';
 }
 
+
 /* ---------- PADRÃO APPS VGP: rodapé e registro de alterações ---------- */
-function rodapeHtml(){ return '<footer class="rod">'+esc(APP_NOME)+' · versão '+esc(APP_VERSAO)+' · Dúvidas ou problemas: fale com o Elton</footer>'; }
+function rodapeHtml(){ return '<footer class="rod">'+esc(APP_NOME)+' · versão '+esc(APP_VERSAO)+' · Dúvidas ou problemas: fale com o Elton</footer>'+ferrBotaoHtml(); }
 function registroHtml(){
   var d=S.d, l=d.alteracoes||[], b=d.backup||{};
   return '<section class="card"><h2>Registro de alterações</h2><p class="small muted" style="margin:0">Últimas '+l.length+' alterações feitas no app: criações, edições, exclusões e senhas (sem mostrar senhas). '+
@@ -615,6 +630,42 @@ function registroHtml(){
      return '<tr><td style="white-space:nowrap">'+esc(x.dataHora)+'</td><td>'+esc(x.nome)+'</td><td><strong>'+esc(x.acao)+'</strong></td><td class="small">'+esc(x.detalhe)+'</td></tr>';
    }).join('')+'</tbody></table></div>':'<div class="vazio">Nenhuma alteração registrada ainda.</div>')+'</section>';
 }
+
+/* ---------- Ferramentas do projeto (só aparece para o Elton) ---------- */
+var FERR_APPS = {
+  'Painel de Peças':    { sub:'pecas',      repo:'painel-pecas',  planilha:'1naoR6UD1YOO0OoR9lo-Rjs2lKLYsKE6qR9T6BADbahE', script:'11mMjtJ6UefRTFODpN2s8dFL8VEHg66DBzbaCS6bTGW4c6WplS0V-hkEF' },
+  'Checklist Predial':  { sub:'checklist',  repo:'checklist-gp',  planilha:'1eykTrO8s34eLZZLsO3dYgfibktG4ABgE5YeCi3pAGDI', script:'1iImSBPWOqw6JsRWuy8hz2fe2kRwJ7EJ54DGnbqE_gCGrZt5wBCS4hGti' },
+  'Campanhas de Manutenção': { sub:'campanhas', repo:'campanhas-gp', planilha:'1jNI8sWIfaoay6PwXVD07Uh4rTpNecJHn5y9yphN2Ivc', script:'1V0Ve344ZtI4NER_3PaohM1QjYNPa0IacZtcRHwcgQo4pfdWhsSZeJKRO' },
+  'Liberação da Frota': { sub:'liberacao',  repo:'liberacao-gp',  planilha:'1y-_Bz2_bQtQmfLQzdCrFiE72Vr-90g68KEYKbi2ngQQ', script:'1kyiebZ_Qff5dkuJXFMidA6WVzINgIVnG6N7-zC3ps7eKIgADsnl3M0i0',
+    extra:[['Datalbus','Telemetria dos ônibus (GP1 e GP3). Fonte futura do status automático dos veículos; ainda não conectada ao app.','']] },
+  'Chamados GP':        { sub:'chamados',   repo:'chamados-gp',   planilha:'1Jlu1Qls0tBnBdlnPD_sfHn26z7BMcO91Wfmxl8z6SGw', script:'1hAwjg07s8VZC_4XcSdnIXAVHFH-Z5iIJMIrDQBwH2hoDt2VHkA_EYzqj' }
+};
+function eElton(){ try { return String(S.d.usuario.login||'').toLowerCase()==='elton'; } catch(e){ return false; } }
+function ferrBotaoHtml(){ return eElton() ? '<button type="button" class="ferr-fab" onclick="abrirFerramentas()" title="Ferramentas do projeto" aria-label="Ferramentas do projeto">🛠</button>' : ''; }
+function abrirFerramentas(){
+  var a=FERR_APPS[APP_NOME]||{}, dom=a.sub?a.sub+'.appvgp.com.br':'';
+  var lk=function(url,txt){ return url?'<a href="'+url+'" target="_blank" rel="noopener">'+esc(txt)+' ↗</a>':''; };
+  var itens=[
+    ['Registro.br','registro.br','Onde o domínio <strong>appvgp.com.br</strong> foi comprado e é renovado (pagamento anual). Lá só fica apontado que quem cuida do DNS é o Cloudflare. <em>Não troque os servidores DNS.</em> Fique de olho no e-mail de renovação.', [lk('https://registro.br/painel/','Painel do Registro.br')]],
+    ['Cloudflare','dash.cloudflare.com','Cuida do DNS do domínio: cada app é um registro <strong>CNAME</strong> (ex.: '+esc(a.sub||'app')+' → appvgp-gif.github.io) em “Somente DNS”. Novo app = novo CNAME aqui.', [lk('https://dash.cloudflare.com/','Painel do Cloudflare')]],
+    ['GitHub (+ GitHub Pages)','github.com','Guarda o <strong>index.html</strong> do app (a tela que as pessoas usam) e publica de graça pelo GitHub Pages, com HTTPS. Atualizar o app = enviar um novo index.html. Em Settings → Pages fica o domínio personalizado.', [lk(a.repo?'https://github.com/appvgp-gif/'+a.repo:'','Repositório '+(a.repo||'')), lk(a.repo?'https://github.com/appvgp-gif/'+a.repo+'/settings/pages':'','Configuração do Pages')]],
+    ['Google Planilhas','docs.google.com','É o <strong>banco de dados</strong>: cada aba guarda uma parte (Usuarios, registros, Alteracoes…). Dá para corrigir dados e trocar senhas (coluna senha da aba Usuarios). <em>Não renomeie abas nem colunas.</em>', [lk(a.planilha?'https://docs.google.com/spreadsheets/d/'+a.planilha+'/edit':'','Planilha deste app')]],
+    ['Google Apps Script','script.google.com','É o <strong>servidor/API</strong>: o código (Código.gs) que lê e grava na planilha e confere login e permissões. Depois de mudar o código: Implantar → Gerenciar implantações → lápis → Nova versão (o endereço continua o mesmo). Funções úteis: configurarPlanilha, backupAgora.', [lk(a.script?'https://script.google.com/home/projects/'+a.script+'/edit':'','Projeto deste app'), lk('https://script.google.com/home/executions','Execuções e erros')]],
+    ['Google Drive','drive.google.com','Guarda a planilha e a pasta <strong>“Backups - …”</strong> com as cópias semanais automáticas (as 8 últimas).', [lk('https://drive.google.com/drive/my-drive','Meu Drive')]],
+    ['Conta Google appvgp@gmail.com','myaccount.google.com','Dona de tudo do lado Google (planilhas, scripts, Drive) e login do Cloudflare. Mantenha a verificação em duas etapas ligada e o telefone de recuperação atualizado.', [lk('https://myaccount.google.com/security','Segurança da conta')]],
+    ['Claude (skill padrao-apps-vgp)','claude.ai','Guarda o padrão destes apps (visual, login, perfis, registro, backup). Peça um app novo citando a skill para sair igual aos outros.', []]
+  ].concat((a.extra||[]).map(function(x){ return [x[0],'',x[1],[]]; }));
+  var ov=document.getElementById('ferrOv'); if(!ov){ ov=document.createElement('div'); ov.id='ferrOv'; ov.className='ferr-ov'; document.body.appendChild(ov); }
+  ov.innerHTML='<div class="ferr-box" role="dialog" aria-modal="true" aria-label="Ferramentas do projeto"><div class="ferr-top"><h2>🛠 Ferramentas do projeto · '+esc(APP_NOME)+'</h2><button type="button" class="ferr-x" aria-label="Fechar">✕</button></div>'+
+   '<p class="ferr-sub">Visível só para você. Caminho do app: <strong>'+esc(dom)+'</strong> → GitHub Pages (tela) → Apps Script (API) → Google Planilhas (dados).</p>'+
+   '<div class="ferr-lst">'+itens.map(function(i){ return '<div class="ferr-it"><div class="ferr-h"><strong>'+esc(i[0])+'</strong>'+(i[1]?'<span>'+esc(i[1])+'</span>':'')+'</div><p>'+i[2]+'</p>'+(i[3].filter(Boolean).length?'<div class="ferr-lk">'+i[3].filter(Boolean).join('')+'</div>':'')+'</div>'; }).join('')+'</div></div>';
+  ov.style.display='flex';
+  var fechar=function(){ ov.style.display='none'; document.removeEventListener('keydown',esc_); };
+  var esc_=function(e){ if(e.key==='Escape') fechar(); };
+  ov.querySelector('.ferr-x').onclick=fechar; ov.onclick=function(e){ if(e.target===ov) fechar(); };
+  document.addEventListener('keydown',esc_);
+}
+/* ---------- fim PADRÃO APPS VGP ---------- */
 
 /* ---------- login ---------- */
 function telaLogin(msg){
